@@ -7,8 +7,9 @@
  * 2 - zle rozmiary macierzy
  */
 int eliminate(Matrix *mat, Matrix *b) {
-	int n, k, i, j;
-	double m;
+	int n, k, i, j, max_row;
+	double m, max_val, val, tmp_b;
+	double *tmp_row;
 
 	if (mat == NULL || b == NULL)
 		return 2;
@@ -18,6 +19,31 @@ int eliminate(Matrix *mat, Matrix *b) {
 	n = mat->r;
 
 	for (k = 0; k < n - 1; k++) {
+		max_row = k;
+		max_val = mat->data[k][k];
+		if (max_val < 0.0)
+			max_val = -max_val;
+
+		for (i = k + 1; i < n; i++) {
+			val = mat->data[i][k];
+			if (val < 0.0)
+				val = -val;
+			if (val > max_val) {
+				max_val = val;
+				max_row = i;
+			}
+		}
+
+		if (max_row != k) {
+			tmp_row = mat->data[k];
+			mat->data[k] = mat->data[max_row];
+			mat->data[max_row] = tmp_row;
+
+			tmp_b = b->data[k][0];
+			b->data[k][0] = b->data[max_row][0];
+			b->data[max_row][0] = tmp_b;
+		}
+
 		if (mat->data[k][k] == 0.0)
 			return 1;
 
